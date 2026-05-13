@@ -38,7 +38,13 @@ It is useful for:
 - theory revision
 - agent reasoning traces
 
-R3 is intentionally not tied to any domain. It does not assume finance, trading, software, medicine, science, operations, or any other specific field.
+R3 is intentionally not tied to any domain. It does not assume any specific field, artifact type, data source, or operational environment.
+
+## Documentation
+
+- [R3 method](./docs/r3.md): the domain-neutral principles and algorithm.
+- [R3 data file](./docs/r3-data-file.md): how a project records its R3 algebra nodes and relations.
+- [Template](./templates/r3.system.yaml): a starter data file for a project.
 
 ## Minimal Formal Model
 
@@ -102,6 +108,8 @@ The skill name is:
 ```text
 recursive-residual-reasoning
 ```
+
+When used inside a project, the skill asks the agent to maintain a project-level R3 data file, preferably `r3.system.yaml`, that records nodes, residuals, interaction spaces, expansion relations, closure rules, and trace requirements.
 
 ## License
 

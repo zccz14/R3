@@ -23,6 +23,8 @@ observation
 → conclusion, action, or bounded stop reason
 ```
 
+For the full domain-neutral method, use `docs/r3.md`. For the project data file format, use `docs/r3-data-file.md` and `templates/r3.system.yaml`.
+
 ## Minimal Formal Model
 
 R3 can be modeled as:
@@ -67,6 +69,28 @@ unknown → residual → next reasoning space
 6. Stop explicitly.
    If the residual cannot be expanded now, close with a bounded stop reason such as insufficient evidence, insufficient model, insufficient sample, excessive cost, or out-of-scope boundary.
 
+## Project R3 Data File
+
+When applying R3 inside a project, require the project to maintain an R3 data file. Prefer this path:
+
+```text
+r3.system.yaml
+```
+
+The data file records the project's R3 algebra system. It should contain:
+
+- `system`: boundary, target classes, observation capacity, maximum recursion depth, and reasoning cost limit
+- `nodes`: atomic nodes, residual nodes, combination nodes, and terminal nodes
+- `combination_spaces`: temporal, priority, interaction, state, context, feedback, or other relation spaces
+- `relations`: parent-child, refinement, expansion, decomposition, conflict, adjacency, and closure relations
+- `stop_reasons`: bounded reasons for ending unresolved recursion
+- `trace_requirements`: fields every R3 analysis must record
+- `open_residuals`: residuals that are known but not yet expanded
+
+If the project has no R3 data file and the task needs persistent reasoning structure, create one from `templates/r3.system.yaml` before treating the analysis as complete. If the project already has an R3 data file, read it first, use its node IDs and relations, and update it when new nodes, residuals, or expansion relations are introduced.
+
+Do not let the data file become a prose-only document. Keep stable IDs and explicit relations so agents can use it as the project's reasoning map.
+
 ## Workflow
 
 Follow this workflow when applying R3.
@@ -74,16 +98,19 @@ Follow this workflow when applying R3.
 1. State the observation.
    Write the phenomenon or problem in neutral terms before assigning cause.
 
-2. Define the current reasoning space.
+2. Load or define the current reasoning space.
+   If the project has an R3 data file, read it and use its nodes and relations. If not, define the initial space and create a data file when the reasoning structure should persist.
+
+3. Define the current reasoning space.
    List the candidate explanations, components, hypotheses, rules, or models currently allowed.
 
-3. Map the explained part.
+4. Map the explained part.
    Identify which parts of the observation are explained by the current space, and cite the evidence or rule used.
 
-4. Name the residual.
+5. Name the residual.
    State what remains unexplained. Give the residual a concise name.
 
-5. Choose the residual route.
+6. Choose the residual route.
    Route the residual to one of these spaces:
    - missing evidence
    - missing concept or model
@@ -93,10 +120,13 @@ Follow this workflow when applying R3.
    - insufficient sample
    - excessive reasoning cost
 
-6. Expand the residual.
+7. Expand the residual.
    Define a new reasoning space for the residual: candidate explanations, needed evidence, tests, and possible terminal states.
 
-7. Close or recurse.
+8. Update the R3 data file.
+   Add any new node, residual, combination space, relation, stop reason, or trace requirement created by this reasoning pass.
+
+9. Close or recurse.
    End at a conclusion, action, formal closure, or bounded stop reason. If still unresolved and worth pursuing, repeat the workflow at the next layer.
 
 ## Output Template
@@ -106,6 +136,9 @@ When the user asks for an R3 analysis, use this structure unless a different for
 ```markdown
 ## Observation
 <neutral statement of the phenomenon>
+
+## R3 Data File
+<path used, missing, created, or updated>
 
 ## Current Reasoning Space
 <candidate explanations, concepts, rules, or models currently considered>
@@ -154,6 +187,8 @@ emergent phenomenon
 - Do not blame a single component when the evidence only supports an interaction.
 - Do not expand forever. Use explicit stop reasons when evidence, model, sample, scope, or cost prevents useful recursion.
 - Do not use domain-specific assumptions unless the user provides them. R3 is domain-neutral.
+- Do not introduce new reasoning nodes only in the final prose when the project needs a persistent R3 system. Add them to the R3 data file.
+- Do not change stable node IDs after traces have referenced them. Add new nodes or relations instead.
 
 ## Compact Response Mode
 
@@ -161,6 +196,7 @@ For quick conversations, use a shorter form:
 
 ```markdown
 Observation: ...
+R3 data file: ...
 Current space: ...
 Residual: ...
 Next expansion: ...

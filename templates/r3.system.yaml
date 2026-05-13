@@ -1,0 +1,103 @@
+system:
+  name: example-r3-system
+  version: 0.1.0
+  boundary: "Define what this reasoning system is responsible for explaining."
+  target_classes:
+    - "Define a class of observations or problems the system should cover."
+  observation_capacity:
+    - "Define available evidence, measurements, records, or observations."
+  max_recursion_depth: 4
+  reasoning_cost_limit: "Define when further expansion is not worth the cost."
+
+nodes:
+  - id: S0
+    label: root reasoning space
+    type: atomic
+    parent: null
+    observable: "A target observation requires explanation."
+    rule: "Route the target to an atomic node, combination space, or residual."
+    action: "Start an R3 trace."
+    not_handled: []
+    next_if_failed: X0
+    closed: false
+
+  - id: C0
+    label: combination space
+    type: combination
+    parent: S0
+    observable: "Individual nodes do not explain the target, but their relation may."
+    rule: "Route to temporal, priority, interaction, state, context, feedback, or another explicit relation."
+    action: "Decompose the relation and define a testable next space."
+    not_handled: []
+    next_if_failed: X0
+    closed: false
+
+  - id: X0
+    label: root residual
+    type: residual
+    parent: S0
+    residual_name: unexplained-root-target
+    reason_unresolved: "The current node set cannot explain the target."
+    expand_to: S1
+    stop_reason_if_blocked: model_lack
+    closed: false
+
+combination_spaces:
+  - id: C0.T
+    label: temporal or ordering relation
+    parent: C0
+  - id: C0.W
+    label: weight, priority, or allocation relation
+    parent: C0
+  - id: C0.I
+    label: interaction relation
+    parent: C0
+  - id: C0.S
+    label: state, mode, or context transition relation
+    parent: C0
+
+relations:
+  - from: S0
+    to: C0
+    type: contains
+  - from: S0
+    to: X0
+    type: contains
+  - from: X0
+    to: S1
+    type: expands
+  - from: C0
+    to: C0.I
+    type: decomposes
+
+stop_reasons:
+  - id: evidence_lack
+    label: required evidence is missing
+    next_move: "Add observation, instrumentation, records, or research."
+  - id: model_lack
+    label: the current abstraction is insufficient
+    next_move: "Introduce a new concept, model, or representation."
+  - id: sample_lack
+    label: available cases are insufficient
+    next_move: "Gather more cases or wait for more observations."
+  - id: cost_limit
+    label: expansion cost exceeds current value
+    next_move: "Pause recursion and record the risk."
+  - id: boundary_limit
+    label: the issue is outside the current boundary
+    next_move: "Expand the boundary or hand off to another system."
+
+trace_requirements:
+  - r3_node
+  - parent_node
+  - observable
+  - rule
+  - action
+  - evidence
+  - next_if_failed
+  - closed
+
+open_residuals:
+  - id: X0
+    status: planned
+    owner: "Define who or what process will expand this residual."
