@@ -69,6 +69,12 @@ unknown → residual → next reasoning space
 6. Stop explicitly.
    If the residual cannot be expanded now, close with a bounded stop reason such as insufficient evidence, insufficient model, insufficient sample, excessive cost, or out-of-scope boundary.
 
+7. Record evidence availability.
+   Distinguish evidence available before or during the relevant decision from evidence known only after the decision or produced later by modeling, inference, simulation, or reconstruction.
+
+8. Separate single-node claims from multi-node changes.
+   If an action changes or depends on multiple nodes, route the trace through a combination space unless the effects are explicitly separated.
+
 ## Project R3 Data File
 
 When applying R3 inside a project, require the project to maintain an R3 data file. Prefer this path:
@@ -86,6 +92,10 @@ The data file records the project's R3 algebra system. It should contain:
 - `stop_reasons`: bounded reasons for ending unresolved recursion
 - `trace_requirements`: fields every R3 analysis must record
 - `open_residuals`: residuals that are known but not yet expanded
+- `known_traces`: accepted or frozen reasoning paths
+- `priority_expansions`: residuals or nodes that should be expanded next
+- `coverage`: target-class coverage and relative completeness records
+- `deprecated_nodes`: stable-node replacement history
 
 If the project has no R3 data file and the task needs persistent reasoning structure, create one from `templates/r3.system.yaml` before treating the analysis as complete. If the project already has an R3 data file, read it first, use its node IDs and relations, and update it when new nodes, residuals, or expansion relations are introduced.
 
@@ -123,10 +133,16 @@ Follow this workflow when applying R3.
 7. Expand the residual.
    Define a new reasoning space for the residual: candidate explanations, needed evidence, tests, and possible terminal states.
 
-8. Update the R3 data file.
+8. Check evidence availability.
+   Label key evidence as `before_decision`, `during_decision`, `after_decision`, or `synthetic_or_inferred`. Do not treat post-hoc evidence as operational evidence unless availability is proven.
+
+9. Check handled and not-handled nodes.
+   Record the handled node, neighboring nodes not handled, and all changed nodes. If multiple nodes are changed and effects are not separated, route through a combination space.
+
+10. Update the R3 data file.
    Add any new node, residual, combination space, relation, stop reason, or trace requirement created by this reasoning pass.
 
-9. Close or recurse.
+11. Close or recurse.
    End at a conclusion, action, formal closure, or bounded stop reason. If still unresolved and worth pursuing, repeat the workflow at the next layer.
 
 ## Output Template
@@ -143,8 +159,14 @@ When the user asks for an R3 analysis, use this structure unless a different for
 ## Current Reasoning Space
 <candidate explanations, concepts, rules, or models currently considered>
 
+## Handled Scope
+<handled node, not-handled neighboring nodes, changed nodes, and whether this is a single-node or combination-space trace>
+
 ## Explained Part
 <what the current space explains, with evidence>
+
+## Evidence Boundary
+<key evidence and availability: before_decision, during_decision, after_decision, or synthetic_or_inferred>
 
 ## Residual
 <what remains unexplained, named explicitly>
@@ -189,6 +211,9 @@ emergent phenomenon
 - Do not use domain-specific assumptions unless the user provides them. R3 is domain-neutral.
 - Do not introduce new reasoning nodes only in the final prose when the project needs a persistent R3 system. Add them to the R3 data file.
 - Do not change stable node IDs after traces have referenced them. Add new nodes or relations instead.
+- Do not claim a single-node explanation when the action changed multiple nodes and the effects were not separated.
+- Do not use post-hoc evidence as if it were available at the decision point.
+- Do not present a durable conclusion without the full trace record.
 
 ## Compact Response Mode
 
@@ -198,6 +223,8 @@ For quick conversations, use a shorter form:
 Observation: ...
 R3 data file: ...
 Current space: ...
+Handled scope: ...
+Evidence boundary: ...
 Residual: ...
 Next expansion: ...
 Trace: ...

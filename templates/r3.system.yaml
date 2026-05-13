@@ -8,6 +8,7 @@ system:
     - "Define available evidence, measurements, records, or observations."
   max_recursion_depth: 4
   reasoning_cost_limit: "Define when further expansion is not worth the cost."
+  evidence_availability_required: true
 
 nodes:
   - id: S0
@@ -18,6 +19,7 @@ nodes:
     rule: "Route the target to an atomic node, combination space, or residual."
     action: "Start an R3 trace."
     not_handled: []
+    changed_by_actions: []
     next_if_failed: X0
     closed: false
 
@@ -29,6 +31,7 @@ nodes:
     rule: "Route to temporal, priority, interaction, state, context, feedback, or another explicit relation."
     action: "Decompose the relation and define a testable next space."
     not_handled: []
+    changed_by_actions: []
     next_if_failed: X0
     closed: false
 
@@ -55,6 +58,15 @@ combination_spaces:
   - id: C0.S
     label: state, mode, or context transition relation
     parent: C0
+  - id: C0.F
+    label: feedback relation
+    parent: C0
+  - id: C0.H
+    label: threshold relation
+    parent: C0
+  - id: C0.C
+    label: context dependency relation
+    parent: C0
 
 relations:
   - from: S0
@@ -68,6 +80,15 @@ relations:
     type: expands
   - from: C0
     to: C0.I
+    type: decomposes
+  - from: C0
+    to: C0.F
+    type: decomposes
+  - from: C0
+    to: C0.H
+    type: decomposes
+  - from: C0
+    to: C0.C
     type: decomposes
 
 stop_reasons:
@@ -90,14 +111,50 @@ stop_reasons:
 trace_requirements:
   - r3_node
   - parent_node
+  - handled_node
+  - not_handled_nodes
+  - changed_nodes
   - observable
   - rule
   - action
   - evidence
+  - evidence_availability
+  - evidence_metric
+  - residual
+  - expanded_to
   - next_if_failed
   - closed
+  - closure_type
+
+known_traces:
+  - id: trace-0001
+    status: example
+    path:
+      - S0
+      - X0
+    conclusion: "Replace this example with an accepted project trace."
+    evidence: []
+    closed: false
 
 open_residuals:
   - id: X0
     status: planned
     owner: "Define who or what process will expand this residual."
+
+priority_expansions:
+  - id: X0
+    reason: "Root residual has not been expanded yet."
+    next_space: S1
+
+coverage:
+  - target_class: "Define a target class."
+    initial_route: S0
+    terminal_path_exists: false
+    residual_if_not: X0
+    last_reviewed: null
+
+deprecated_nodes:
+  - old_id: null
+    replaced_by: null
+    reason: "Use this section when a stable node is replaced."
+    version: null
