@@ -101,6 +101,31 @@ If the project has no R3 data file and the task needs persistent reasoning struc
 
 Do not let the data file become a prose-only document. Keep stable IDs and explicit relations so agents can use it as the project's reasoning map.
 
+## Rebuild R3 Data
+
+An agent may rebuild the project R3 data file when the user asks to rebuild it, when the file is missing, when it is structurally invalid, or when it is clearly stale relative to project documents and accepted traces.
+
+Rebuild means reconstructing the R3 data file from project evidence, not inventing a new theory from scratch. Use sources such as project instructions, architecture notes, investigation records, accepted traces, decision logs, issue taxonomies, or existing R3/RCAS-style documents.
+
+When rebuilding:
+
+1. Inventory source material.
+   Record which files, records, or conversations were used.
+
+2. Extract the system boundary, target classes, observation capacity, maximum depth, and reasoning cost policy.
+
+3. Extract or infer nodes, residuals, combination spaces, stop reasons, relations, known traces, priority expansions, coverage records, and deprecated nodes.
+
+4. Preserve stable IDs when a prior data file or accepted trace references them.
+
+5. If an old ID cannot be preserved, add a `deprecated_nodes` entry with `old_id`, `replaced_by`, and `reason`.
+
+6. Mark uncertain reconstructions as residuals or `needs_review`; do not silently convert weak evidence into confirmed nodes.
+
+7. Add a `rebuild_history` entry with sources, summary, preserved IDs, renamed IDs, unresolved gaps, and timestamp or version.
+
+8. After rebuilding, run an R3 consistency pass: every non-residual node has observable, rule, and action; every residual has an expansion or bounded stop reason; every combination space decomposes; every target class has coverage or a residual.
+
 ## Workflow
 
 Follow this workflow when applying R3.
@@ -111,16 +136,19 @@ Follow this workflow when applying R3.
 2. Load or define the current reasoning space.
    If the project has an R3 data file, read it and use its nodes and relations. If not, define the initial space and create a data file when the reasoning structure should persist.
 
-3. Define the current reasoning space.
+3. Rebuild the R3 data file if needed.
+   If the data file is missing, invalid, stale, or the user asks for reconstruction, rebuild it from project evidence before using it as authoritative.
+
+4. Define the current reasoning space.
    List the candidate explanations, components, hypotheses, rules, or models currently allowed.
 
-4. Map the explained part.
+5. Map the explained part.
    Identify which parts of the observation are explained by the current space, and cite the evidence or rule used.
 
-5. Name the residual.
+6. Name the residual.
    State what remains unexplained. Give the residual a concise name.
 
-6. Choose the residual route.
+7. Choose the residual route.
    Route the residual to one of these spaces:
    - missing evidence
    - missing concept or model
@@ -130,19 +158,19 @@ Follow this workflow when applying R3.
    - insufficient sample
    - excessive reasoning cost
 
-7. Expand the residual.
+8. Expand the residual.
    Define a new reasoning space for the residual: candidate explanations, needed evidence, tests, and possible terminal states.
 
-8. Check evidence availability.
+9. Check evidence availability.
    Label key evidence as `before_decision`, `during_decision`, `after_decision`, or `synthetic_or_inferred`. Do not treat post-hoc evidence as operational evidence unless availability is proven.
 
-9. Check handled and not-handled nodes.
+10. Check handled and not-handled nodes.
    Record the handled node, neighboring nodes not handled, and all changed nodes. If multiple nodes are changed and effects are not separated, route through a combination space.
 
-10. Update the R3 data file.
+11. Update the R3 data file.
    Add any new node, residual, combination space, relation, stop reason, or trace requirement created by this reasoning pass.
 
-11. Close or recurse.
+12. Close or recurse.
    End at a conclusion, action, formal closure, or bounded stop reason. If still unresolved and worth pursuing, repeat the workflow at the next layer.
 
 ## Output Template
@@ -214,6 +242,7 @@ emergent phenomenon
 - Do not claim a single-node explanation when the action changed multiple nodes and the effects were not separated.
 - Do not use post-hoc evidence as if it were available at the decision point.
 - Do not present a durable conclusion without the full trace record.
+- Do not rebuild R3 data by guessing. Every rebuilt node or relation should either cite a source, preserve an accepted trace, or be marked as residual or `needs_review`.
 
 ## Compact Response Mode
 

@@ -25,6 +25,7 @@ The file is not a log of one investigation. It is the standing map of the reason
 | `priority_expansions` | Residuals or nodes that should be expanded next. |
 | `coverage` | Target-class coverage and relative completeness records. |
 | `deprecated_nodes` | Stable-node replacement history. |
+| `rebuild_history` | Records of agent-led data reconstruction. |
 
 ## Node Fields
 
@@ -130,6 +131,55 @@ Stable node IDs should not be renamed after traces reference them. If a node is 
 - reason
 - date or version
 
+## Rebuild R3 Data
+
+An agent may rebuild the R3 data file when the user requests it, when the file is missing, when the file is structurally invalid, or when the file is clearly stale relative to accepted project evidence.
+
+Rebuild is a controlled reconstruction process. It should preserve stable IDs and accepted traces whenever possible.
+
+Recommended rebuild inputs include:
+
+- project instructions
+- architecture or system notes
+- investigation records
+- accepted traces
+- decision logs
+- issue taxonomies
+- existing R3, RCAS, or similar reasoning documents
+
+Rebuild steps:
+
+1. Inventory sources.
+2. Extract system boundary, target classes, observation capacity, maximum depth, and reasoning cost policy.
+3. Extract nodes, residuals, combination spaces, stop reasons, relations, known traces, priority expansions, coverage records, and deprecated nodes.
+4. Preserve IDs referenced by accepted traces.
+5. Add `deprecated_nodes` entries for any renamed or replaced IDs.
+6. Mark weak or uncertain reconstructions as residuals or `needs_review`.
+7. Add a `rebuild_history` entry.
+8. Run a consistency pass.
+
+The consistency pass should verify:
+
+- every non-residual node has observable, rule, and action
+- every residual has an expansion or bounded stop reason
+- every combination space decomposes into explicit relation spaces
+- every target class has coverage or a residual
+- every known trace references existing or deprecated nodes
+- evidence availability is present when traces inform decisions or actions
+
+`rebuild_history` entries should include:
+
+| Field | Meaning |
+| --- | --- |
+| `id` | Stable rebuild record ID. |
+| `timestamp` | Date, version, or other project time marker. |
+| `sources` | Source files, records, or notes used for reconstruction. |
+| `summary` | What changed. |
+| `preserved_ids` | IDs kept from earlier data or accepted traces. |
+| `renamed_ids` | ID replacements, if any. |
+| `unresolved_gaps` | Missing or uncertain parts left as residuals or review items. |
+| `review_required` | Whether a human or owner should review the rebuild. |
+
 ## Maintenance Rules
 
 1. Add a node before claiming that a new class of issue is explained.
@@ -143,5 +193,6 @@ Stable node IDs should not be renamed after traces reference them. If a node is 
 9. Label evidence availability when a trace informs a decision or action.
 10. Record known traces and priority residual expansions for long-running projects.
 11. Deprecate nodes instead of renaming them after use.
+12. When rebuilding, cite sources and mark uncertain reconstructions as residuals or `needs_review`.
 
 See `templates/r3.system.yaml` for a starter file.

@@ -158,3 +158,15 @@ deprecated_nodes:
     replaced_by: null
     reason: "Use this section when a stable node is replaced."
     version: null
+
+rebuild_history:
+  - id: rebuild-0001
+    timestamp: null
+    sources:
+      - "List source files, records, or notes used to rebuild this data file."
+    summary: "Initial template record. Replace after a real rebuild."
+    preserved_ids: []
+    renamed_ids: []
+    unresolved_gaps:
+      - "List missing or uncertain parts that remain residuals or need review."
+    review_required: true
